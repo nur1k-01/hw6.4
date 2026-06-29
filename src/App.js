@@ -1,23 +1,38 @@
-import logo from './logo.svg';
-import './App.css';
+
+import { useState } from "react";
+import { useNamesStore } from "./store";
 
 function App() {
+  const [input, setInput] = useState("");
+  const names = useNamesStore((state) => state.names);
+  const addName = useNamesStore((state) => state.addName);
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    addName(trimmed);
+    setInput("");
+  };
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <h1>Список имён</h1>
+      <form onSubmit={handleSubmit}>
+        <input
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder="Введите имя"
+        />
+        <button type="submit">Добавить</button>
+      </form>
+      <ul>
+        {names.length === 0 ? (
+          <li>Пока нет имён</li>
+        ) : (
+          names.map((name, index) => <li key={index}>{name}</li>)
+        )}
+      </ul>
     </div>
   );
 }
